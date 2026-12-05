@@ -45,6 +45,14 @@ jobs:
           xcodebuild -project xcode/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
             CODE_SIGNING_ALLOWED=NO archive | tail -n 60
+          # The archive is unsigned, so it carries no entitlements: sign it here (no key needed) with the game's
+          # entitlements file, which the export keeps when it signs for real.
+          if [ -f xcode/Breakline.entitlements ]; then
+            APP="$(ls -d "$RUNNER_TEMP"/App.xcarchive/Products/Applications/*.app | head -1)"
+            codesign --force --deep --sign - "$APP"
+            codesign --force --sign - --entitlements xcode/Breakline.entitlements "$APP"
+            codesign -d --entitlements - "$APP"
+          fi
 
       - name: Sign and upload
         if: ${{ inputs.upload }}
