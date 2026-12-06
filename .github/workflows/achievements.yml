@@ -1,0 +1,26 @@
+# Creates the game's Game Center achievements in App Store Connect (Tools/ios/achievements.py). Started by hand.
+# Goes in .github/workflows of the repo, with achievements.py and awards.json in tools/. Uses the same repo Secrets as
+# the iPhone workflow (never files): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8.
+name: Game Center achievements
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the achievements
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography pillow
+          "$RUNNER_TEMP/venv/bin/python" tools/achievements.py tools/awards.json
